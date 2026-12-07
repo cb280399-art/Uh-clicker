@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Uh Clicker</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--panel-light:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--gold:#fbbf24;--purple:#a855f7;--green:#22c55e;--red:#ef4444}
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+  body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background .6s ease}
+  button{font:inherit}
+  .top-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:12px 18px;gap:12px;z-index:10}
+  .top-left,.top-center,.top-right{display:flex;flex-direction:column;gap:6px}.top-left{align-items:flex-start}.top-center{align-items:center}.top-right{align-items:flex-end}
+  .cookie-badge,.ga-badge{border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:700}
+  .cookie-badge{background:linear-gradient(135deg,#78350f,#b45309);border:2px solid var(--gold);box-shadow:0 4px 15px #fbbf243f}
+  .progress-mini{width:190px;height:8px;background:#ffffff1a;border-radius:99px;overflow:hidden}.progress-mini>div{height:100%;width:0;background:var(--gold);transition:width .15s}
+  .btn-um{background:linear-gradient(135deg,#6b21a8,#a855f7);border:2px solid #e9d5ff;color:white;padding:10px 22px;border-radius:99px;font-weight:800;cursor:pointer;box-shadow:0 0 20px #a855f766;transition:transform .15s,opacity .2s}
+  .btn-um:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.btn-um.ready{animation:pulseGlow 1.2s infinite alternate}
+  .thoughtless-box{background:#1e293be6;border:2px solid var(--accent);border-radius:12px;padding:8px 14px;text-align:right;cursor:pointer;transition:transform .15s,box-shadow .2s}
+  .thoughtless-box.ready{border-color:#4ade80;box-shadow:0 0 20px #4ade8099;animation:pulseGlow 1s infinite alternate}
+  .lifetime-display{font-size:1.05rem;font-weight:800;color:#e2e8f0;background:#0f172ab3;padding:4px 12px;border-radius:8px;border:1px solid #ffffff1a}
+  .stats-btn{background:var(--panel);border:1px solid var(--muted);color:var(--text);padding:5px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem}
+  .stats-btn:hover{background:var(--panel-light)}
+  .main-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(230px,310px) minmax(260px,1fr) minmax(230px,310px);gap:14px;padding:0 18px 78px}
+  .shop-panel{background:#1e293bd9;border:1px solid #ffffff1a;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:320px}
+  .shop-header{padding:12px 14px;font-weight:800;background:#0f172a99;border-bottom:1px solid #ffffff14;display:flex;justify-content:space-between;align-items:center}
+  .shop-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .upgrade-card{background:var(--panel-light);border:1px solid #ffffff14;border-radius:10px;padding:10px;cursor:pointer;transition:transform .1s,background .15s;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--text);text-align:left;width:100%}
+  .upgrade-card:hover:not(:disabled){background:#475569;transform:translateY(-1px)}.upgrade-card:disabled{opacity:.5;cursor:not-allowed}
+  .u-info h4{margin:0 0 3px;font-size:.9rem}.u-info p{margin:0;font-size:.76rem;color:var(--muted)}.u-cost{text-align:right;font-weight:800;font-size:.85rem;color:var(--accent);white-space:nowrap}.cookie-shop .u-cost{color:var(--gold)}
+  .center-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center;min-height:360px}
+  .score-title{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:900;margin:0;letter-spacing:-.5px}.sub-rates{color:var(--muted);font-size:.95rem;margin:4px 0 24px;font-weight:600}
+  .main-btn{width:210px;height:210px;max-width:52vw;max-height:52vw;border-radius:50%;background:radial-gradient(circle at 30% 30%,#38bdf8,#0284c7);border:6px solid #bae6fd;color:white;font-size:2.6rem;font-weight:900;cursor:pointer;box-shadow:0 12px 35px #0284c780;transition:transform .07s,box-shadow .2s,background .3s;display:flex;align-items:center;justify-content:center}
+  .main-btn:active{transform:scale(.93)}.main-btn.golden{background:radial-gradient(circle at 30% 30%,#fde047,#d97706);border-color:#fef08a;color:#451a03;box-shadow:0 0 45px #fbbf24d9}
+  .skin-neon{background:radial-gradient(circle,#f472b6,#9333ea)!important;border-color:#f0abfc!important;box-shadow:0 0 40px #e879f9!important}.skin-cyber{background:radial-gradient(circle,#34d399,#065f46)!important;border-color:#6ee7b7!important;box-shadow:0 0 40px #10b981!important}.skin-void{background:radial-gradient(circle,#475569,#020617)!important;border-color:#94a3b8!important;box-shadow:0 0 40px #64748b!important}
+  .hint{color:var(--muted);font-size:.82rem;margin-top:18px}.bottom-bar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;pointer-events:none;z-index:15;gap:10px}.bottom-bar>*{pointer-events:auto}
+  .ga-badge{background:linear-gradient(135deg,#991b1b,#dc2626);border:2px solid var(--gold);box-shadow:0 4px 15px #dc262659;cursor:pointer}
+  .ga-shop-btn{background:linear-gradient(135deg,#d97706,#f59e0b);border:2px solid #fef08a;color:#451a03;font-weight:900;padding:10px 18px;border-radius:12px;cursor:pointer}
+  .mod-open-btn{background:#84cc16;color:#1a2e05;border:2px solid #ecfccb;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer}
+  .modal-backdrop{position:fixed;inset:0;background:#020617cc;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal-backdrop.open{display:flex}
+  .modal{background:var(--panel);border:2px solid #ffffff26;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;padding:20px;position:relative}.modal h2{margin-top:0;padding-right:25px}
+  .close-x{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;font-weight:bold}
+  .ga-item{background:var(--panel-light);padding:12px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ga-item p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+  .btn{padding:8px 14px;border-radius:8px;border:none;font-weight:700;cursor:pointer;white-space:nowrap}.btn-primary{background:var(--accent);color:#0f172a}.btn-gold{background:var(--gold);color:#451a03}.btn-danger{background:var(--red);color:white}.btn-green{background:var(--green);color:#052e16}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat-tile{background:var(--panel-light);padding:12px;border-radius:10px}.stat-tile strong{display:block;font-size:1.25rem}.stat-tile span{color:var(--muted);font-size:.82rem}
+  .float-txt{position:fixed;pointer-events:none;font-weight:900;font-size:1.2rem;color:#bae6fd;animation:floatUp .8s ease-out forwards;z-index:30}.anim-overlay{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:100;font-size:2.6rem;font-weight:900;text-shadow:0 0 30px #ffffffcc;opacity:0;text-align:center;padding:20px}.anim-overlay.active{opacity:1;animation:flashZoom 1.4s ease-out forwards}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-65px) scale(1.2)}}@keyframes pulseGlow{from{transform:scale(1)}to{transform:scale(1.05)}}@keyframes flashZoom{0%{transform:scale(.4);opacity:0;background:#ffffff33}40%{transform:scale(1.05);opacity:1;background:#a855f759}100%{transform:scale(1.3);opacity:0;background:transparent}}
+  @media(max-width:900px){.main-grid{grid-template-columns:1fr;overflow:visible;padding-bottom:90px}.center-stage{grid-row:1;min-height:390px}.shop-panel{min-height:260px}.top-bar{grid-template-columns:1fr 1fr}.top-center{grid-column:1/-1;grid-row:2}.top-right{grid-column:2;grid-row:1}.top-left{grid-column:1;grid-row:1}}
+  @media(max-width:520px){.top-bar{padding:10px;gap:8px}.main-grid{padding:0 10px 90px}.progress-mini{width:min(190px,42vw)}.cookie-badge{padding:7px 9px;font-size:.85rem}.thoughtless-box{padding:7px 9px;font-size:.85rem}.lifetime-display{font-size:.85rem;padding:4px 8px}.bottom-bar{padding:8px 10px}.ga-badge{padding:7px 9px;font-size:.86rem}.ga-shop-btn{padding:9px 10px;font-size:.85rem}.mod-open-btn{padding:7px 9px;font-size:.82rem}.main-btn{width:185px;height:185px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="anim-overlay" id="animOverlay" aria-live="polite"></div>
+<header class="top-bar">
+  <div class="top-left">
+    <div class="cookie-badge"><span>🍪 Golden Cookies: <span id="cookieCount">0</span></span></div>
+    <div class="progress-mini" aria-label="Progress to next golden cookie"><div id="cookieBar"></div></div>
+    <small style="color:var(--muted)" id="cookieProgText">0 / 1,000 clicks</small>
+  </div>
+  <div class="top-center">
+    <button class="btn-um" id="reachUmBtn" type="button">Reach Um... (Need 2 🍎)</button>
+    <small style="color:var(--muted)" id="perkText">Ascension Multiplier: 1x</small>
+  </div>
+  <div class="top-right">
+    <button class="thoughtless-box" id="thoughtlessBox" type="button" title="Advance to the next world when you can">
+      <div style="font-weight:800">🧠 Thoughtless: World <span id="worldNum">1</span></div>
+      <small id="worldReq" style="color:var(--muted)">Next world: 1,000 cookies</small>
+    </button>
+    <div class="lifetime-display">Lifetime: <span id="lifetime">0</span></div>
+    <button class="stats-btn" id="statsBtn" type="button">📊 Stats</button>
+  </div>
+</header>
+<main class="main-grid">
+  <section class="shop-panel" aria-label="Cookie upgrades">
+    <div class="shop-header"><span>🛠️ Uh Upgrades</span><span id="cpsShop">0 / sec</span></div>
+    <div class="shop-list" id="upgradeList"></div>
+  </section>
+  <section class="center-stage">
+    <h1 class="score-title"><span id="score">0</span> 🍪</h1>
+    <p class="sub-rates"><span id="clickRate">1</span> per click · <span id="cps">0</span> per second</p>
+    <button class="main-btn" id="clickBtn" type="button" aria-label="Click for cookies">🍪</button>
+    <p class="hint">Click the cookie. Build your empire. Embrace the uh.</p>
+  </section>
+  <section class="shop-panel cookie-shop" aria-label="Golden cookie shop">
+    <div class="shop-header"><span>✨ Golden Shop</span><span>Have: <span id="shopCookieCount">0</span> 🍪</span></div>
+    <div class="shop-list" id="goldenShopList"></div>
+  </section>
+</main>
+<footer class="bottom-bar">
+  <button class="ga-badge" id="appleBadge" type="button" title="Open ascension shop">🍎 Golden Apples: <span id="appleCount">0</span></button>
+  <button class="mod-open-btn" id="modBtn" type="button">🧪 Mod Shop</button>
+  <button class="ga-shop-btn" id="appleShopBtn" type="button">🍎 Ascension Shop</button>
+</footer>
+<div class="modal-backdrop" id="modalBackdrop" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close-x" id="closeModal" type="button" aria-label="Close">×</button>
+    <h2 id="modalTitle">Stats</h2><div id="modalContent"></div>
+  </section>
+</div>
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'uhClickerSaveV1';
+  const upgradeDefs = [
+    {id:'finger',name:'Uh, a Finger',desc:'+1 cookie per click',base:15,type:'click',amount:1},
+    {id:'grandma',name:'Uh, Grandma',desc:'Bakes 1 cookie per second',base:50,type:'cps',amount:1},
+    {id:'oven',name:'Questionable Oven',desc:'Bakes 5 cookies per second',base:250,type:'cps',amount:5},
+    {id:'factory',name:'Uh Factory',desc:'Bakes 25 cookies per second',base:1200,type:'cps',amount:25},
+    {id:'portal',name:'Cookie Portal',desc:'Bakes 125 cookies per second',base:6500,type:'cps',amount:125}
+  ];
+  const goldenDefs = [
+    {id:'lucky',name:'Lucky Crumb',desc:'+10% cookies from every source',cost:3,effect:'boost'},
+    {id:'goldFinger',name:'Golden Finger',desc:'+2 cookies per click',cost:5,effect:'click'},
+    {id:'goldenOven',name:'Golden Oven',desc:'+5 cookies per second',cost:8,effect:'cps'},
+    {id:'glitter',name:'Cookie Glitter',desc:'A very shiny cookie. (No effect, just vibes.)',cost:2,effect:'cosmetic'}
+  ];
+  const state = {
+    cookies:0,lifetime:0,clicks:0,goldenCookies:0,clicksToGolden:0,apples:0,totalApples:0,world:1,
+    clickPower:1,cps:0,ascensions:0,upgrades:{},goldenOwned:{},boosts:0,bonusClick:0,bonusCps:0,skin:'',
+    startedAt:Date.now(),totalClicks:0
+  };
+  const $ = id => document.getElementById(id);
+  const fmt = n => {
+    if (!Number.isFinite(n)) return '∞';
+    if (n < 1000) return Math.floor(n).toLocaleString();
+    const units=['K','M','B','T','Qa','Qi']; let value=n, i=-1;
+    while(value>=1000 && i<units.length-1){value/=1000;i++;}
+    return value.toLocaleString(undefined,{maximumFractionDigits:2})+units[i];
+  };
+  const multiplier = () => (1 + state.ascensions * .25 + state.boosts * .1) * (1 + (state.world - 1) * .05);
+  const upgradeCost = u => Math.floor(u.base * Math.pow(1.17, state.upgrades[u.id] || 0));
+  const worldCost = () => Math.floor(1000 * Math.pow(5,state.world-1));
+  function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({...state,savedAt:Date.now()}));}catch(e){}}
+  function load(){
+    try{
+      const data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+      if(!data || typeof data!=='object') return;
+      for(const key of Object.keys(state)) if(data[key]!==undefined) state[key]=data[key];
+      state.upgrades=state.upgrades||{};state.goldenOwned=state.goldenOwned||{};
+      // Award a modest amount of offline production, capped at eight hours.
+      const elapsed=Math.min(8*60*60,Math.max(0,(Date.now()-(data.savedAt||Date.now()))/1000));
+      const earned=state.cps*elapsed*multiplier();
+      state.cookies+=earned;state.lifetime+=earned;
+      if(earned>1) announce(`Welcome back! You earned ${fmt(earned)} cookies.`);
+    }catch(e){localStorage.removeItem(SAVE_KEY);}
+  }
+  function announce(text){const el=$('animOverlay');el.textContent=text;el.classList.remove('active');void el.offsetWidth;el.classList.add('active');window.setTimeout(()=>el.classList.remove('active'),1450);}
+  function floatText(text,x,y){const el=document.createElement('span');el.className='float-txt';el.textContent=text;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);window.setTimeout(()=>el.remove(),850);}
+  function addCookies(amount){if(!(amount>0))return;state.cookies+=amount;state.lifetime+=amount;}
+  function clickCookie(event){
+    const amount=state.clickPower*multiplier();addCookies(amount);state.clicks++;state.totalClicks++;state.clicksToGolden++;
+    while(state.clicksToGolden>=1000){state.clicksToGolden-=1000;state.goldenCookies++;announce('A Golden Cookie appeared! ✨');}
+    if(event){floatText('+'+fmt(amount),event.clientX,event.clientY);}
+    render();
+  }
+  function buyUpgrade(id){const u=upgradeDefs.find(x=>x.id===id);if(!u)return;const cost=upgradeCost(u);if(state.cookies<cost)return;
+    state.cookies-=cost;state.upgrades[id]=(state.upgrades[id]||0)+1;
+    if(u.type==='click')state.clickPower+=u.amount;else state.cps+=u.amount;
+    render();save();
+  }
+  function buyGolden(id){const item=goldenDefs.find(x=>x.id===id);if(!item||state.goldenCookies<item.cost||state.goldenOwned[id])return;
+    state.goldenCookies-=item.cost;state.goldenOwned[id]=true;
+    if(item.effect==='boost')state.boosts++;if(item.effect==='click')state.bonusClick+=2,state.clickPower+=2;if(item.effect==='cps')state.bonusCps+=5,state.cps+=5;
+    if(item.id==='glitter'){state.skin='skin-neon';}
+    render();save();
+  }
+  function render(){
+    $('score').textContent=fmt(state.cookies);$('lifetime').textContent=fmt(state.lifetime);
+    $('clickRate').textContent=fmt(state.clickPower*multiplier());$('cps').textContent=fmt(state.cps*multiplier());$('cpsShop').textContent=fmt(state.cps*multiplier())+' / sec';
+    $('cookieCount').textContent=fmt(state.goldenCookies);$('shopCookieCount').textContent=fmt(state.goldenCookies);
+    $('cookieProgText').textContent=`${state.clicksToGolden.toLocaleString()} / 1,000 clicks`;$('cookieBar').style.width=(state.clicksToGolden/10)+'%';
+    $('appleCount').textContent=fmt(state.apples);$('worldNum').textContent=state.world;$('worldReq').textContent=`Next world: ${fmt(worldCost())} cookies`;
+    $('perkText').textContent=`Ascension Multiplier: ${multiplier().toLocaleString(undefined,{maximumFractionDigits:2})}x`;
+    $('reachUmBtn').disabled=state.apples<2;$('reachUmBtn').classList.toggle('ready',state.apples>=2);
+    $('thoughtlessBox').classList.toggle('ready',state.cookies>=worldCost());$('clickBtn').className='main-btn'+(state.goldenCookies>0?' golden':'')+(state.skin?' '+state.skin:'');
+    $('upgradeList').innerHTML='';
+    for(const u of upgradeDefs){const cost=upgradeCost(u),count=state.upgrades[u.id]||0;const card=document.createElement('button');card.type='button';card.className='upgrade-card';card.disabled=state.cookies<cost;card.setAttribute('aria-label',`Buy ${u.name} for ${fmt(cost)} cookies`);card.innerHTML=`<div class="u-info"><h4>${u.name} <span style="color:var(--muted)">×${count}</span></h4><p>${u.desc}</p></div><div class="u-cost">${fmt(cost)} 🍪</div>`;card.addEventListener('click',()=>buyUpgrade(u.id));$('upgradeList').appendChild(card);}
+    $('goldenShopList').innerHTML='';
+    for(const item of goldenDefs){const owned=!!state.goldenOwned[item.id];const card=document.createElement('button');card.type='button';card.className='upgrade-card';card.disabled=owned||state.goldenCookies<item.cost;card.setAttribute('aria-label',owned?`${item.name}, purchased`:`Buy ${item.name} for ${item.cost} golden cookies`);card.innerHTML=`<div class="u-info"><h4>${item.name}${owned?' ✓':''}</h4><p>${item.desc}</p></div><div class="u-cost">${owned?'Owned':item.cost+' ✨'}</div>`;card.addEventListener('click',()=>buyGolden(item.id));$('goldenShopList').appendChild(card);}
+  }
+  function openModal(title,content){$('modalTitle').textContent=title;$('modalContent').innerHTML=content;$('modalBackdrop').classList.add('open');$('closeModal').focus();}
+  function closeModal(){$('modalBackdrop').classList.remove('open');}
+  function openAppleShop(){
+    const skins=[['skin-neon','Neon Cookie',5],['skin-cyber','Cyber Cookie',10],['skin-void','Void Cookie',15]];
+    const skinHTML=skins.map(([id,name,cost])=>`<div class="ga-item"><div><strong>${name}</strong><p>A new look for your cookie.</p></div><button class="btn btn-gold" data-skin="${id}" ${state.apples<cost?'disabled':''}>${state.skin===id?'Equipped':cost+' 🍎'}</button></div>`).join('');
+    openModal('🍎 Ascension Shop',`<p>You have <strong>${fmt(state.apples)} Golden Apples</strong>. Apples are earned by ascending and are kept when you ascend.</p>${skinHTML}<div class="ga-item"><div><strong>Ascend</strong><p>Reset cookies and upgrades for 1 Golden Apple. Need at least 100,000 lifetime cookies; earn more apples at 1,000,000 and 10,000,000 lifetime cookies.</p></div><button class="btn btn-primary" id="ascendBtn" ${state.lifetime<100000?'disabled':''}>Ascend</button></div>`);
+    $('modalContent').querySelectorAll('[data-skin]').forEach(btn=>btn.addEventListener('click',()=>{const cost=Number(btn.dataset.skin==='skin-neon'?5:btn.dataset.skin==='skin-cyber'?10:15);if(state.skin===btn.dataset.skin)return;if(state.apples<cost)return;state.apples-=cost;state.skin=btn.dataset.skin;save();openAppleShop();render();}));
+    const asc=$('ascendBtn');if(asc)asc.addEventListener('click',ascend);
+  }
+  function ascend(){
+    if(state.lifetime<100000)return;
+    const earned=Math.max(1,Math.floor(state.lifetime/1000000)+1);state.apples+=earned;state.totalApples+=earned;state.ascensions++;
+    state.cookies=0;state.lifetime=0;state.clickPower=1+state.bonusClick;state.cps=state.bonusCps;state.clicks=0;state.clicksToGolden=0;state.upgrades={};state.world=1;
+    closeModal();announce(`Ascended! +${earned} Golden Apple${earned===1?'':'s'} 🍎`);render();save();
+  }
+  function advanceWorld(){const cost=worldCost();if(state.cookies<cost)return;state.cookies-=cost;state.world++;announce(`Welcome to World ${state.world}! 🧠`);render();save();}
+  function showStats(){
+    const elapsed=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));const time=`${Math.floor(elapsed/3600)}h ${Math.floor((elapsed%3600)/60)}m`;
+    openModal('📊 Uh Stats',`<div class="stats-grid"><div class="stat-tile"><strong>${fmt(state.cookies)}</strong><span>Current cookies</span></div><div class="stat-tile"><strong>${fmt(state.lifetime)}</strong><span>Lifetime cookies</span></div><div class="stat-tile"><strong>${fmt(state.totalClicks)}</strong><span>Total clicks</span></div><div class="stat-tile"><strong>${fmt(state.cps*multiplier())}</strong><span>Cookies per second</span></div><div class="stat-tile"><strong>${state.world}</strong><span>Current world</span></div><div class="stat-tile"><strong>${state.ascensions}</strong><span>Ascensions</span></div><div class="stat-tile"><strong>${fmt(state.totalApples)}</strong><span>Apples earned</span></div><div class="stat-tile"><strong>${time}</strong><span>Time in this save</span></div></div><p style="color:var(--muted);font-size:.85rem">Your progress saves automatically in this browser.</p><button class="btn btn-danger" id="resetBtn">Reset this save</button>`);
+    $('resetBtn').addEventListener('click',()=>{if(confirm('Reset all Uh Clicker progress? This cannot be undone.')){localStorage.removeItem(SAVE_KEY);location.reload();}});
+  }
+  $('clickBtn').addEventListener('click',clickCookie);$('reachUmBtn').addEventListener('click',ascend);$('thoughtlessBox').addEventListener('click',advanceWorld);
+  $('statsBtn').addEventListener('click',showStats);$('appleShopBtn').addEventListener('click',openAppleShop);$('appleBadge').addEventListener('click',openAppleShop);
+  $('closeModal').addEventListener('click',closeModal);$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.code==='Space'&&$('modalBackdrop').classList.contains('open')===false&&e.target.tagName!=='BUTTON'){e.preventDefault();clickCookie();}});
+  load();render();
+  window.setInterval(()=>{if(state.cps>0){const earned=state.cps*multiplier();addCookies(earned);render();}},1000);
+  window.setInterval(save,10000);window.addEventListener('beforeunload',save);
+})();
+</script>
+</body>
+</html>
